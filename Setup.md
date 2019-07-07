@@ -44,12 +44,26 @@ model.train(train_data, correct_labels, epochs=100, batch_size=1)
 # Step 4 - Using your model
 Now that you've trained your model on some data and now that it's learnt certain patterns within the data, you can use the model to make predictions on new types of data.
 
+``` Python 
+# predict() returns an array of size (Number of data samples, Number of output nodes) numpy array 
+prediction = model.predict(new_data)
+```
 
 # Step 5 - Saving and loading your model
 To be able to use your model again without having to retrain it you can call the models save() and load() functions. To save your model to a file type
 
 ``` Python
 model.save("file_location/file_name.json")
+```
+
+The same goes for the load() function
+
+``` Python
+# First you have to create an instance of a model type and then you can load the model.
+# Once you've loaded the model from the file it's been stored in you have to call the build() function.
+model = Sequential()
+model.load("file_location/file_name.json")
+model.build()
 ```
 
 # Putting it all together
