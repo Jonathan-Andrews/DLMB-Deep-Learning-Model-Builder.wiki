@@ -44,9 +44,12 @@ model.train(train_data, correct_labels, epochs=100, batch_size=1)
 # Step 4 - Using your model
 Now that you've trained your model on some data and now that it's learnt certain patterns within the data, you can use the model to make predictions on new types of data.
 
-``` Python 
-# predict() returns an array of size (Number of data samples, Number of output nodes) numpy array 
-prediction = model.predict(new_data)
+
+# Step 5 - Saving and loading your model
+To be able to use your model again without having to retrain it you can call the models save() and load() functions. To save your model to a file type
+
+``` Python
+model.save("file_location/file_name.json")
 ```
 
 # Putting it all together
@@ -103,8 +106,11 @@ model.build(loss_function="Crossentropy", optimizer="Adam")
 # Adam is one of the most popular optimizers
 
 # Train the model
-model.train(x_train, y_train, epochs=10, batch_size=1000) 
 # We go through the data 10 times and split the 60000 samples into 1000 sized batches leaving 60 samples
+model.train(x_train, y_train, epochs=10, batch_size=1000) 
+
+# We now save the model to a file so we can use it again late
+model.save("./mnist_dlmb_model.json")
 
 # Check how many predictions the model got right
 predictions = model.predict(x_test) # We ask the model to make predictions on data it hasn't seen before
