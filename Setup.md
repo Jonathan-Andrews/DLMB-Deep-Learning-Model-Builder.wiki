@@ -2,12 +2,12 @@
 Their are 4 main steps to successfully build and use a neural-net model with DLMB 
 
 # Step 1 - Chose a model type and the layers you will use
-At the moment DLMB has 1 model type (Sequential: A linear stack of layers), and 3 layers (Dense, Batchnorm, Dropout).
+At the moment dlmb has 1 model type (Sequential: A linear stack of layers), and 3 layers (Dense, Batchnorm, Dropout).
 Here is a little sample to building a simple neural-net
 
 ``` Python
-from DLMB.Models.Sequential import Sequential
-from DLMB.Layers.Dense import Dense
+from dlmb.models.sequential import Sequential
+from dlmb.layers.dense import Dense
 
 # The Sequential model takes an array of layers as an input
 model = Sequential([
@@ -73,9 +73,9 @@ This sample code is going to use some stuff we haven't covered yet, but don't wo
 import tensorflow as tf
 import numpy as np
 
-from Models.Sequential import Sequential
-from Layers.Dense import Dense
-from Layers.Batchnorm import Batchnorm
+from models.sequential import Sequential
+from layers.dense import Dense
+from layers.batchnorm import Batchnorm
 
 # Get the data from tensorflow
 # mnist is a data set of 60000 different 28*28 hand written digit images
