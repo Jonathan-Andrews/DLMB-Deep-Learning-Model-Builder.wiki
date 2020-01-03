@@ -6,16 +6,16 @@ At the moment dlmb has 1 model type (Sequential: A linear stack of layers), and 
 Here is a little sample to building a simple neural-net
 
 ``` Python
-from dlmb.models.sequential import Sequential
-from dlmb.layers.dense import Dense
+from dlmb.models import Sequential
+from dlmb.layers import Dense
 
 # The Sequential model takes an array of layers as an input
 model = Sequential([
-                       Dense(layer_dim=(number_of_nodes, number_of_input_features), activation="ReLU")
+                       Dense(output_size=output_nodes, input_shape=input_features, activation="ReLU")
                   ])
 
 # However you can optionally add layers to the model using the add function
-model.add(Dense(layer_dim=(number_of_nodes, number_of_input_features), activation="Softmax"))
+model.add(Dense(output_size=output_nodes, input_shape=input_features, activation="ReLU"))
 ```
 
 # Step 2 - Building the model
@@ -23,7 +23,7 @@ Before using the model to make predictions on data or before training the networ
 
 ``` Python
 # Remember that these arguments are optional 
-model.build(loss_function="Crossentropy", optimizer="Adam")
+model.build(loss="Crossentropy", optimizer="Adam")
 ```
 
 # Step 3 - Train the neural-net model
@@ -60,63 +60,66 @@ The same goes for the load() function
 
 ``` Python
 # First you have to create an instance of a model type and then you can load the model.
-# Once you've loaded the model from the file it's been stored in you have to call the build() function.
 model = Sequential()
 model.load("file_location/file_name.json")
-model.build()
+
 ```
 
 # Putting it all together
-This sample code is going to use some stuff we haven't covered yet, but don't worry about that because I will explain it all later.
+This sample code is going to use some stuff we haven't covered yet, but don't worry about that because it should all be pretty simple.
 
 ``` Python
 import tensorflow as tf
 import numpy as np
 
-from models.sequential import Sequential
-from layers.dense import Dense
-from layers.batchnorm import Batchnorm
+from dlmb.models import Sequential
+from dlmb.layers import Dense, Batchnorm
 
-# Get the data from tensorflow
-# mnist is a data set of 60000 different 28*28 hand written digit images
-# The hand written digits range from 0 - 9
-(x_train, y_train), (x_test, y_test) = tf.keras.datasets.mnist.load_data()
+def prepare_data():
+	# Get the data from tensorflow
+	# mnist is a data set of 60000 different 28*28 hand written digit images
+	# The hand written digits range from 0 - 9
+	(x_train, y_train), (x_test, y_test) = tf.keras.datasets.mnist.load_data()
 
-# Set the shapes
-# The data set originally comes in a (60000, 28, 28) sized array, where each 28 is either the rows or columns of the image
-x_train = x_train.reshape((60000, 784))
-x_test = x_test.reshape((10000, 784))
+	# Set the shapes
+	# The data set originally comes in a (60000, 28, 28) sized array, where each 28 is either the rows or columns of the image
+	x_train = x_train.reshape((60000, 784))
+	x_test = x_test.reshape((10000, 784))
 
-# Turn y_train into a one hot vector for softmax and crossentropy
-# A one hot vector is a array filled with zeros except for a one in the index of the number in the array
-# Example:
-# [2, 4]
-#   0  1  2  3  4    0  1  2  3  4
-# [[0, 0, 1, 0, 0], [0, 0, 0, 0, 1]] (The first 0 in each array is the zeroth index)
-y_train = np.eye(np.max(y_train) + 1)[y_train]
+	# Turn y_train into a one hot vector for softmax and crossentropy
+	# A one hot vector is a array filled with zeros except for a one in the index of the number in the array
+	# Example:
+	# [2, 4]
+	#   0  1  2  3  4    0  1  2  3  4
+	# [[0, 0, 1, 0, 0], [0, 0, 0, 0, 1]] (The first 0 in each array is the zeroth index)
+	y_train = np.eye(np.max(y_train) + 1)[y_train]
 
-# Normalize X
-# We normalize the data to help the model learn better. 
-# A pixel in the image has a value ranging from 0 - 255, so dividing by 255 normalizes the data between 0 and 1
-x_train = x_train / 255
-x_test = x_test / 255
+	# Normalize X.
+	# We normalize the data to help the model learn better
+	# A pixel in the image has a value ranging from 0 - 255, so dividing by 255 normalizes the data between 0 and 1
+	x_train = x_train / 255
+	x_test = x_test / 255
 
-# Build the neural net model
-model = Sequential()
-model.add(Dense(layer_dim=(128, 784), activation="ReLU")) # for the layer_dim we want 128 nodes and 784 inputs (each pixel on the image)
-model.add(Batchnorm())
+	return x_train, y_train, x_test, y_test
 
-model.add(Dense(layer_dim=(128, 128), activation="ReLU"))
-model.add(Batchnorm())
+# Define the architecture for the model
+		# Build the neural-net model
+		nn_model = Sequential([
+					Dense(128, 784, activation="ReLU"), # for the layer_dim we want 128 outputs and 784 inputs (each pixel on the image)
+					Batchnorm(128),
 
-model.add(Dense(layer_dim=(32, 128), activation="ReLU"))
-model.add(Batchnorm())
+					Dense(128, 128, activation="ReLU"),
+					Batchnorm(128),
 
-model.add(Dense(layer_dim=(10, 32), activation="Softmax")) # We have 10 nodes in the layer for each number from 0 - 9
+					Dense(32, 128, activation="ReLU"),
+					Batchnorm(32),
+		
+					Dense(10, 32, activation="Softmax") # We have 10 nodes in the layer for each number from 0 - 9
+					])
 
-# Build the model
-model.build(loss_function="Crossentropy", optimizer="Adam") 
-# Crossentropy is a good loss function when you have more than 2 outputs
+# Build the neural-net model
+nn_model.build(loss="crossentropy", optimizer="adam")
+# Crossentropy is a good loss function when you are doing logistic regression (classification)
 # Adam is one of the most popular optimizers
 
 # Train the model
